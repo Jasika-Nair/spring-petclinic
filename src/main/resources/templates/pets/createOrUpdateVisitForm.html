@@ -30,6 +30,12 @@
   <form th:object="${visit}" class="form-horizontal" method="post">
     <div class="form-group has-feedback">
       <input th:replace="~{fragments/inputField :: input ('Date', 'date', 'date')}" />
+      <div class="col-sm-offset-2 col-sm-10 text-danger"
+           th:if="${#fields.hasErrors('date')}"
+           th:errors="*{date}">
+        Invalid date
+      </div>
+
       <input th:replace="~{fragments/inputField :: input ('Description', 'description', 'text')}" />
     </div>
 
@@ -40,6 +46,16 @@
       </div>
     </div>
   </form>
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+      const dateInput = document.querySelector('input[name="date"]');
+      const minDate = /*[[${#temporals.format(minVisitDate, 'yyyy-MM-dd')}]]*/ null;
+      if (dateInput && minDate) {
+        dateInput.setAttribute("min", minDate);
+      }
+    });
+  </script>
 
   <br />
   <b th:text="#{previousVisits}">Previous Visits</b>

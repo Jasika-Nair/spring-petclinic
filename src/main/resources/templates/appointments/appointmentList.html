@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout (~{::body},'appointments')}">
+
+<body>
+
+  <h2 th:text="#{appointments.title}">Appointments</h2>
+
+  <div class="alert alert-info" role="alert"
+       style="background-color: #f0f7ff; border-color: #bfdbfe; border-left: 4px solid #2563eb; color: #1e293b; border-radius: 6px; padding: 12px 16px;">
+    <div style="font-weight: 600; margin-bottom: 6px;" th:text="#{appointments.bookHintTitle}">How to book a visit:</div>
+    <ul style="margin: 0; padding-left: 20px; line-height: 1.55;">
+      <li style="margin-bottom: 4px;">
+        <strong th:text="#{appointments.bookHintExistingLabel}">Existing owner:</strong>
+        <span th:text="#{appointments.bookHintExisting}">Click Book New Visit, search and open the owner, then click Add Visit under their pet.</span>
+      </li>
+      <li>
+        <strong th:text="#{appointments.bookHintNewLabel}">New owner:</strong>
+        <span th:text="#{appointments.bookHintNew}">Click Book New Visit, add the owner first, add a pet, then click Add Visit.</span>
+      </li>
+    </ul>
+  </div>
+  <p>
+    <a th:href="@{/owners/find}" class="btn btn-primary" th:text="#{appointments.bookNewVisit}">Book New Visit</a>
+  </p>
+
+  <form th:action="@{/appointments}" method="get" class="form-inline" id="appointment-filter-form">
+    <label for="date" th:text="#{appointments.filterDate}">Filter by date</label>
+    <input type="date" id="date" name="date" th:value="${selectedDate}" />
+    <button type="submit" class="btn btn-primary" th:text="#{appointments.filter}">Filter</button>
+    <a th:if="${selectedDate != null}" th:href="@{/appointments}" class="btn btn-primary"
+      th:text="#{appointments.clear}">Clear</a>
+  </form>
+
+  <br />
+
+  <p th:if="${#lists.isEmpty(appointments)}" th:text="#{appointments.none}">No appointments found.</p>
+
+  <table id="appointments" class="table table-striped" th:unless="${#lists.isEmpty(appointments)}">
+    <thead>
+      <tr>
+        <th th:text="#{appointments.date}">Date</th>
+        <th th:text="#{appointments.owner}">Owner</th>
+        <th th:text="#{appointments.telephone}">Telephone</th>
+        <th th:text="#{appointments.pet}">Pet</th>
+        <th th:text="#{appointments.petType}">Pet type</th>
+        <th th:text="#{appointments.description}">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="row : ${appointments}">
+        <td th:text="${#temporals.format(row.date(), 'yyyy-MM-dd')}">2026-11-25</td>
+        <td>
+          <a th:href="@{/owners/__${row.ownerId()}__}" th:text="${row.firstName() + ' ' + row.lastName()}">George Franklin</a>
+        </td>
+        <td th:text="${row.telephone()}">6085551023</td>
+        <td th:text="${row.petName()}">Leo</td>
+        <td th:text="${row.petType()}">cat</td>
+        <td th:text="${row.description()}">rabies shot</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+
+</html>

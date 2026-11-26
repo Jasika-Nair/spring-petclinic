@@ -52,11 +52,9 @@
             <span class="fa fa-th-list" aria-hidden="true"></span>
             <span th:text="#{vets}">Veterinarians</span>
           </li>
-
-          <li
-            th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
-            <span class="fa exclamation-triangle" aria-hidden="true"></span>
-            <span th:text="#{error}">Error</span>
+                    <li th:replace="~{::menuItem ('/appointments','appointments','appointments','calendar',#{appointments})}">
+            <span class="fa fa-calendar" aria-hidden="true"></span>
+            <span th:text="#{appointments}">Appointments</span>
           </li>
 
         </ul>
