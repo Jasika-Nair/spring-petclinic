@@ -16,7 +16,7 @@
     <ul class="navbar-nav ms-auto vetic-nav-links">
       <li th:replace="~{::menuItem ('/','home','home page','home','Home')}"></li>
       <li th:replace="~{::menuItem ('/owners/find','owners','find owners','users','Find Owners')}"></li>
-      <li th:replace="~{::menuItem ('/owners/find','appointments','book an appointment','calendar','Appointments')}"></li>
+      <li th:replace="~{::menuItem ('/appointments','appointments','appointments','calendar','Appointments')}"></li>
       <li th:replace="~{::menuItem ('/vets.html','vets','veterinarians','user-md','Veterinarians')}"></li>
     </ul>
   </div>
@@ -24,7 +24,7 @@
 <main class="vetic-main"><div class="container vetic-content"><th:block th:insert="${template}" /></div></main>
 <footer class="vetic-footer"><div class="container"><div class="row gy-4 align-items-start">
   <div class="col-lg-5"><a class="vetic-footer-brand" th:href="@{/}"><i class="fa fa-paw" aria-hidden="true"></i> VETIC</a><p class="vetic-footer-copy">Thoughtful veterinary care starts with knowing your pet. VETIC helps keep the people, pets and visit details that matter in one place.</p></div>
-  <div class="col-6 col-lg-3"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/owners/find}">Find Owners</a><a th:href="@{/owners/find}">Appointments</a><a th:href="@{/vets.html}">Veterinarians</a></div>
+  <div class="col-6 col-lg-3"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/owners/find}">Find Owners</a><a th:href="@{/appointments}">Appointments</a><a th:href="@{/vets.html}">Veterinarians</a></div>
   <div class="col-6 col-lg-4"><h3>Our promise</h3><p class="vetic-footer-copy">Every paw deserves patience, kindness and care.</p><span class="vetic-footer-note"><i class="fa fa-heart" aria-hidden="true"></i> Made for the love of pets</span></div>
 </div><div class="vetic-footer-bottom">© 2026 VETIC. All Rights Reserved.</div></div></footer>
 <script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
