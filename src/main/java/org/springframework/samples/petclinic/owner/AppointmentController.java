@@ -17,6 +17,7 @@ package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -34,12 +35,33 @@ class AppointmentController {
 	}
 
 	@GetMapping("/appointments")
-	public String listAppointments(@RequestParam(name = "date",
-			required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date, Model model) {
-		List<AppointmentRow> rows = (date != null) ? appointments.findAppointmentsByDate(date)
-				: appointments.findAllAppointments();
+	public String listAppointments(
+			@RequestParam(name = "date",
+					required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+			@RequestParam(name = "view", defaultValue = "upcoming") String view, Model model) {
+		LocalDate today = LocalDate.now();
+		String normalizedView = view.toLowerCase(Locale.ROOT);
+
+		List<AppointmentRow> rows;
+		if (date != null) {
+			rows = appointments.findAppointmentsByDate(date);
+			normalizedView = "date";
+		}
+		else {
+			rows = switch (normalizedView) {
+				case "past" -> appointments.findPastAppointments(today);
+				case "all" -> appointments.findAllAppointments();
+				default -> {
+					normalizedView = "upcoming";
+					yield appointments.findUpcomingAppointments(today);
+				}
+			};
+		}
+
 		model.addAttribute("appointments", rows);
 		model.addAttribute("selectedDate", date);
+		model.addAttribute("activeView", normalizedView);
+		model.addAttribute("today", today);
 		return "appointments/appointmentList";
 	}
 

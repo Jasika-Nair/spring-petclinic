@@ -43,6 +43,36 @@ public interface AppointmentRepository extends Repository<Owner, Integer> {
 	List<AppointmentRow> findAllAppointments();
 
 	/**
+	 * Retrieve upcoming visits (today and future dates) with their pet and owner details.
+	 */
+	@Query("""
+			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
+				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+			FROM Owner o
+			JOIN o.pets p
+			JOIN p.visits v
+			LEFT JOIN p.type t
+			WHERE v.date >= :today
+			ORDER BY v.date ASC, o.lastName, p.name
+			""")
+	List<AppointmentRow> findUpcomingAppointments(@Param("today") LocalDate today);
+
+	/**
+	 * Retrieve past visits (before today) with their pet and owner details.
+	 */
+	@Query("""
+			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
+				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+			FROM Owner o
+			JOIN o.pets p
+			JOIN p.visits v
+			LEFT JOIN p.type t
+			WHERE v.date < :today
+			ORDER BY v.date DESC, o.lastName, p.name
+			""")
+	List<AppointmentRow> findPastAppointments(@Param("today") LocalDate today);
+
+	/**
 	 * Retrieve the visits on one given date, with their pet and owner details.
 	 * @param date the date to filter by
 	 * @return a list of {@link AppointmentRow}s (empty if none on that date)

@@ -21,15 +21,76 @@
       </li>
     </ul>
   </div>
+
   <p>
     <a th:href="@{/owners/find}" class="btn btn-primary" th:text="#{appointments.bookNewVisit}">Book New Visit</a>
   </p>
+<!-- Upcoming / Past / All View Tabs -->
+  <style>
+    .appointment-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 18px;
+      padding: 10px 12px;
+      background-color: #ffffff;
+      border: 1px solid #d5dbd7;
+      border-radius: 6px;
+    }
+    .appointment-tabs a.appointment-tab-link,
+    .appointment-tabs a.appointment-tab-link:visited {
+      display: inline-block;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #34302d !important;
+      background-color: #f1f1f1 !important;
+      border: 1px solid #cfd4d0;
+      border-radius: 4px;
+      text-decoration: none !important;
+    }
+    .appointment-tabs a.appointment-tab-link:hover,
+    .appointment-tabs a.appointment-tab-link:focus {
+      color: #34302d !important;
+      background-color: #e2efe0 !important;
+      border-color: #6db33f;
+      text-decoration: none !important;
+    }
+    .appointment-tabs a.appointment-tab-link.is-active,
+    .appointment-tabs a.appointment-tab-link.is-active:hover,
+    .appointment-tabs a.appointment-tab-link.is-active:focus,
+    .appointment-tabs a.appointment-tab-link.is-active:visited {
+      color: #ffffff !important;
+      background-color: #6db33f !important;
+      border-color: #5fa134;
+      text-decoration: none !important;
+    }
+  </style>
+  <div class="appointment-tabs" role="navigation" aria-label="Appointment schedule views">
+    <a th:href="@{/appointments(view='upcoming')}"
+       th:classappend="${activeView == 'upcoming'} ? ' is-active' : ''"
+       class="appointment-tab-link">
+      Upcoming (Today &amp; Future)
+    </a>
+    <a th:href="@{/appointments(view='past')}"
+       th:classappend="${activeView == 'past'} ? ' is-active' : ''"
+       class="appointment-tab-link">
+      Past Visits
+    </a>
+    <a th:href="@{/appointments(view='all')}"
+       th:classappend="${activeView == 'all'} ? ' is-active' : ''"
+       class="appointment-tab-link">
+      All Visits
+    </a>
+  </div>
+  
 
+  <!-- Exact Date Filter -->
   <form th:action="@{/appointments}" method="get" class="form-inline" id="appointment-filter-form">
     <label for="date" th:text="#{appointments.filterDate}">Filter by date</label>
     <input type="date" id="date" name="date" th:value="${selectedDate}" />
     <button type="submit" class="btn btn-primary" th:text="#{appointments.filter}">Filter</button>
-    <a th:if="${selectedDate != null}" th:href="@{/appointments}" class="btn btn-primary"
+    <a th:if="${selectedDate != null or activeView != 'upcoming'}" th:href="@{/appointments}" class="btn btn-primary"
       th:text="#{appointments.clear}">Clear</a>
   </form>
 
@@ -41,6 +102,7 @@
     <thead>
       <tr>
         <th th:text="#{appointments.date}">Date</th>
+        <th>Status</th>
         <th th:text="#{appointments.owner}">Owner</th>
         <th th:text="#{appointments.telephone}">Telephone</th>
         <th th:text="#{appointments.pet}">Pet</th>
@@ -49,8 +111,19 @@
       </tr>
     </thead>
     <tbody>
-      <tr th:each="row : ${appointments}">
-        <td th:text="${#temporals.format(row.date(), 'yyyy-MM-dd')}">2026-11-25</td>
+      <tr th:each="row : ${appointments}"
+          th:classappend="${row.date() != null and row.date().equals(today)} ? ' appointment-today-row' : ''">
+        <td>
+          <span th:text="${#temporals.format(row.date(), 'yyyy-MM-dd')}">2026-11-25</span>
+        </td>
+        <td>
+          <span class="appointment-badge appointment-badge--today"
+                th:if="${row.date() != null and row.date().equals(today)}">Today</span>
+          <span class="appointment-badge appointment-badge--upcoming"
+                th:if="${row.date() != null and row.date().isAfter(today)}">Upcoming</span>
+          <span class="appointment-badge appointment-badge--past"
+                th:if="${row.date() != null and row.date().isBefore(today)}">Past</span>
+        </td>
         <td>
           <a th:href="@{/owners/__${row.ownerId()}__}" th:text="${row.firstName() + ' ' + row.lastName()}">George Franklin</a>
         </td>
