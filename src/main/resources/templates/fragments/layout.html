@@ -1,86 +1,31 @@
 <!DOCTYPE html>
-
 <html th:fragment="layout (template, menu)" xmlns:th="https://www.thymeleaf.org">
-
 <head>
-
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="shortcut icon" type="image/x-icon" th:href="@{/resources/images/favicon.png}">
-  <title th:text="#{layoutTitle}">PetClinic :: a Spring Framework demonstration</title>
+  <meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#34302D">
+  <link rel="shortcut icon" type="image/svg+xml" th:href="@{/resources/images/vetic-mark.svg}">
+  <title>VETIC | Veterinary Care, With Heart</title>
   <link th:href="@{/webjars/font-awesome/css/font-awesome.min.css}" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}" />
-
+  <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}"><link rel="stylesheet" th:href="@{/resources/css/vetic.css}">
 </head>
-
 <body>
-
-  <nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
-    <div class="container-fluid">
-      <a class="navbar-brand" th:href="@{/}"><span></span></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="main-navbar" style>
-
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0" th:remove="all">
-
-          <li th:fragment="menuItem (link,active,title,glyph,text)" th:class="nav-item">
-            <a th:class="${active==menu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}">
-              <span th:class="'fa fa-'+${glyph}" class="fa fa-home"></span>
-              <span th:text="${text}">Template</span>
-            </a>
-          </li>
-
-        </ul>
-
-        <ul class="nav navbar-nav me-auto">
-
-          <li th:replace="~{::menuItem ('/','home','home page','home',#{home})}">
-            <span class="fa fa-home" aria-hidden="true"></span>
-            <span th:text="#{home}">Home</span>
-          </li>
-
-          <li th:replace="~{::menuItem ('/owners/find','owners','find owners','search',#{findOwners})}">
-            <span class="fa fa-search" aria-hidden="true"></span>
-            <span th:text="#{findOwners}">Find owners</span>
-          </li>
-
-          <li th:replace="~{::menuItem ('/vets.html','vets','veterinarians','th-list',#{vets})}">
-            <span class="fa fa-th-list" aria-hidden="true"></span>
-            <span th:text="#{vets}">Veterinarians</span>
-          </li>
-                    <li th:replace="~{::menuItem ('/appointments','appointments','appointments','calendar',#{appointments})}">
-            <span class="fa fa-calendar" aria-hidden="true"></span>
-            <span th:text="#{appointments}">Appointments</span>
-          </li>
-
-        </ul>
-      </div>
-    </div>
-  </nav>
-  <div class="container-fluid">
-    <div class="container xd-container">
-
-      <th:block th:insert="${template}" />
-
-      <br />
-      <br />
-      <div class="container">
-        <div class="row">
-          <div class="col-12 text-center">
-            <img src="../static/images/spring-logo.svg" th:src="@{/resources/images/spring-logo.svg}"
-              alt="VMware Tanzu Logo" class="logo">
-          </div>
-        </div>
-      </div>
-    </div>
+<nav class="navbar navbar-expand-lg navbar-dark vetic-navbar" role="navigation"><div class="container">
+  <a class="navbar-brand vetic-brand" th:href="@{/}" aria-label="VETIC home"><span class="vetic-brand-mark"><i class="fa fa-paw" aria-hidden="true"></i></span><span>VETIC<small>VETERINARY CARE</small></span></a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="main-navbar">
+    <ul class="navbar-nav" th:remove="all"><li th:fragment="menuItem (link,active,title,glyph,text)" class="nav-item"><a th:class="${active==menu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}"><i th:class="'fa fa-'+${glyph}" class="fa fa-home" aria-hidden="true"></i><span th:text="${text}">Menu</span></a></li></ul>
+    <ul class="navbar-nav ms-auto vetic-nav-links">
+      <li th:replace="~{::menuItem ('/','home','home page','home','Home')}"></li>
+      <li th:replace="~{::menuItem ('/owners/find','owners','find owners','users','Find Owners')}"></li>
+      <li th:replace="~{::menuItem ('/owners/find','appointments','book an appointment','calendar','Appointments')}"></li>
+      <li th:replace="~{::menuItem ('/vets.html','vets','veterinarians','user-md','Veterinarians')}"></li>
+    </ul>
   </div>
-
-  <script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
-
-</body>
-
-</html>
+</div></nav>
+<main class="vetic-main"><div class="container vetic-content"><th:block th:insert="${template}" /></div></main>
+<footer class="vetic-footer"><div class="container"><div class="row gy-4 align-items-start">
+  <div class="col-lg-5"><a class="vetic-footer-brand" th:href="@{/}"><i class="fa fa-paw" aria-hidden="true"></i> VETIC</a><p class="vetic-footer-copy">Thoughtful veterinary care starts with knowing your pet. VETIC helps keep the people, pets and visit details that matter in one place.</p></div>
+  <div class="col-6 col-lg-3"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/owners/find}">Find Owners</a><a th:href="@{/owners/find}">Appointments</a><a th:href="@{/vets.html}">Veterinarians</a></div>
+  <div class="col-6 col-lg-4"><h3>Our promise</h3><p class="vetic-footer-copy">Every paw deserves patience, kindness and care.</p><span class="vetic-footer-note"><i class="fa fa-heart" aria-hidden="true"></i> Made for the love of pets</span></div>
+</div><div class="vetic-footer-bottom">© 2026 VETIC. All Rights Reserved.</div></div></footer>
+<script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
+</body></html>
