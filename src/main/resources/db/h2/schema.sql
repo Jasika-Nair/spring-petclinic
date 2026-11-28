@@ -60,7 +60,11 @@ CREATE TABLE visits (
   pet_id      INTEGER,
   visit_date  DATE,
   description VARCHAR(255),
-  doctor_name VARCHAR(100)
+  doctor_name VARCHAR(100),
+  visit_time  TIME
 );
 ALTER TABLE visits ADD CONSTRAINT fk_visits_pets FOREIGN KEY (pet_id) REFERENCES pets (id);
+-- Safety net: the same doctor cannot have two visits at the same date and time.
+-- Old visits have visit_time NULL, and NULLs do not clash with each other.
+ALTER TABLE visits ADD CONSTRAINT unique_doctor_slot UNIQUE (doctor_name, visit_date, visit_time);
 CREATE INDEX visits_pet_id ON visits (pet_id);

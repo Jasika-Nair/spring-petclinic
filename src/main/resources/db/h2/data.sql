@@ -47,7 +47,7 @@ INSERT INTO pets VALUES (default, 'Freddy', '2010-03-09', 5, 9);
 INSERT INTO pets VALUES (default, 'Lucky', '2010-06-24', 2, 10);
 INSERT INTO pets VALUES (default, 'Sly', '2012-06-08', 1, 10);
 
-INSERT INTO visits VALUES (default, 7, '2013-01-01', 'rabies shot', 'Dr. James Carter');
-INSERT INTO visits VALUES (default, 8, '2013-01-02', 'rabies shot', 'Dr. Linda Douglas');
-INSERT INTO visits VALUES (default, 8, '2013-01-03', 'neutered', 'Dr. Helen Leary');
-INSERT INTO visits VALUES (default, 7, '2013-01-04', 'spayed', 'Dr. James Carter');
+INSERT INTO visits VALUES (default, 7, '2013-01-01', 'rabies shot', 'Dr. James Carter', NULL);
+INSERT INTO visits VALUES (default, 8, '2013-01-02', 'rabies shot', 'Dr. Linda Douglas', NULL);
+INSERT INTO visits VALUES (default, 8, '2013-01-03', 'neutered', 'Dr. Helen Leary', NULL);
+INSERT INTO visits VALUES (default, 7, '2013-01-04', 'spayed', 'Dr. James Carter', NULL);

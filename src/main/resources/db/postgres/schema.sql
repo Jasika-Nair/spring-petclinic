@@ -49,8 +49,11 @@ CREATE TABLE IF NOT EXISTS visits (
   pet_id      INT REFERENCES pets (id),
   visit_date  DATE,
   description TEXT,
-  doctor_name VARCHAR(100)
+  doctor_name VARCHAR(100),
+  visit_time  TIME
 );
 -- Idempotent upgrade for databases created before the doctor_name column existed
 ALTER TABLE visits ADD COLUMN IF NOT EXISTS doctor_name VARCHAR(100);
+ALTER TABLE visits ADD COLUMN IF NOT EXISTS visit_time TIME;
+CREATE UNIQUE INDEX IF NOT EXISTS unique_doctor_slot ON visits (doctor_name, visit_date, visit_time);
 CREATE INDEX IF NOT EXISTS idx_visits_pet_id ON visits (pet_id);

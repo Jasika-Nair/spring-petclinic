@@ -53,5 +53,7 @@ CREATE TABLE IF NOT EXISTS visits (
   visit_date DATE,
   description VARCHAR(255),
   doctor_name VARCHAR(100),
-  FOREIGN KEY (pet_id) REFERENCES pets(id)
+  visit_time TIME,
+  FOREIGN KEY (pet_id) REFERENCES pets(id),
+  UNIQUE KEY unique_doctor_slot (doctor_name, visit_date, visit_time)
 ) engine=InnoDB;

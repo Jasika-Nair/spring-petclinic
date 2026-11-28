@@ -16,6 +16,7 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.samples.petclinic.model.BaseEntity;
@@ -54,6 +55,13 @@ public class Visit extends BaseEntity {
 	private String doctorName;
 
 	/**
+	 * Start time of the 30-minute slot. Null for visits booked before time slots existed.
+	 */
+	@Column(name = "visit_time")
+	@DateTimeFormat(pattern = "HH:mm")
+	private LocalTime visitTime;
+
+	/**
 	 * Creates a new instance of Visit for tomorrow
 	 */
 	public Visit() {
@@ -82,6 +90,14 @@ public class Visit extends BaseEntity {
 
 	public void setDoctorName(String doctorName) {
 		this.doctorName = doctorName;
+	}
+
+	public LocalTime getVisitTime() {
+		return this.visitTime;
+	}
+
+	public void setVisitTime(LocalTime visitTime) {
+		this.visitTime = visitTime;
 	}
 
 }
