@@ -4,31 +4,64 @@
 
 <body>
 
-  <h2 th:text="#{findOwners}">Find Owners</h2>
+  <section class="vetic-desk">
 
-  <form th:object="${owner}" th:action="@{/owners}" method="get" class="form-horizontal" id="search-owner-form">
-    <div class="form-group">
-      <div class="control-group" id="lastNameGroup">
-        <label class="col-sm-2 control-label" th:text="#{lastName}">Last name </label>
-        <div class="col-sm-10">
-          <input class="form-control" th:field="*{lastName}" size="30" maxlength="80" />
-          <span class="help-inline">
-            <div th:if="${#fields.hasAnyErrors()}">
-              <p th:each="err : ${#fields.allErrors()}" th:text="${err}">Error</p>
+    <div class="vetic-hero-card">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+          <span class="vetic-pill" th:text="#{frontDeskBadge}">Vetic Front Desk</span>
+          <h1 class="vetic-desk-title" th:text="#{petCareDesk}">Pet Care Desk</h1>
+          <p class="vetic-desk-sub" th:text="#{petCareDeskSubtitle}">Manage pet parents, register new profiles, and schedule clinic visits</p>
+          <div class="vetic-stats">
+            <div class="vetic-stat">
+              <strong id="total-owners" th:text="${totalOwners}">0</strong>
+              <span th:text="#{totalRegisteredOwners}">Total Registered Owners</span>
             </div>
-          </span>
+            <div class="vetic-stat">
+              <strong id="available-specialists" th:text="${availableSpecialists}">0</strong>
+              <span th:text="#{availableSpecialists}">Available Specialists</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="vetic-hero-image">
+            <img th:src="@{/resources/images/pets.png}" src="../static/resources/images/pets.png" alt="Pets at Vetic Care Desk" />
+          </div>
         </div>
       </div>
     </div>
-    <div class="form-group">
-      <div class="col-sm-offset-2 col-sm-10">
-        <button type="submit" class="btn btn-primary" th:text="#{findOwner}">Find Owner</button>
+
+    <div class="vetic-desk-actions">
+      <div class="vetic-card vetic-action-card">
+        <div>
+          <h2 th:text="#{findExistingOwner}">Find Existing Owner</h2>
+          <form th:object="${owner}" th:action="@{/owners}" method="get" id="search-owner-form">
+            <label for="lastName" class="visually-hidden" th:text="#{lastName}">Last Name</label>
+            <input class="form-control vetic-input" th:field="*{lastName}" th:placeholder="#{searchByLastName}"
+              maxlength="80" />
+            <div class="vetic-field-error" th:if="${#fields.hasAnyErrors()}">
+              <p th:each="err : ${#fields.allErrors()}" th:text="${err}">Error</p>
+            </div>
+            <div class="vetic-desk-form-buttons">
+              <button type="submit" class="btn btn-primary vetic-btn-primary" th:text="#{searchOwners}">Search Owners</button>
+              <a class="btn vetic-btn-secondary" th:href="@{/owners}" id="view-all-owners" th:text="#{viewAllOwners}">View All Owners</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="vetic-card vetic-action-card">
+        <div>
+          <h2 th:text="#{newPetParent}">New Pet Parent?</h2>
+          <p class="vetic-card-hint" th:text="#{newPetParentHint}">Register a new client to start managing health records and appointments for their pets.</p>
+        </div>
+        <div>
+          <a class="btn btn-primary vetic-btn-primary" th:href="@{/owners/new}" id="register-new-owner" th:text="#{registerNewOwner}">+ Register New Owner</a>
+        </div>
       </div>
     </div>
 
-    <a class="btn btn-primary" th:href="@{/owners/new}" th:text="#{addOwner}">Add Owner</a>
-
-  </form>
+  </section>
 
 </body>
 

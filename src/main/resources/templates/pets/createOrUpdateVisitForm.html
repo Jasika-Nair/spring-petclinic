@@ -4,55 +4,72 @@
 
 <body>
 
-  <h2>
-    <th:block th:if="${visit['new']}" th:text="#{new}">New </th:block>
-    Visit
-  </h2>
+  <section class="vetic-desk">
+    <div class="vetic-booking-shell">
 
-  <b th:text="#{pet}">Pet</b>
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th th:text="#{name}">Name</th>
-        <th th:text="#{birthDate}">Birth Date</th>
-        <th th:text="#{type}">Type</th>
-        <th th:text="#{owner}">Owner</th>
-      </tr>
-    </thead>
-    <tr>
-      <td th:text="${pet.name}"></td>
-      <td th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></td>
-      <td th:text="${pet.type}"></td>
-      <td th:text="${owner?.firstName + ' ' + owner?.lastName}"></td>
-    </tr>
-  </table>
+      <h2 class="vetic-section-title" th:text="#{bookClinicVisit}">Book Clinic Visit</h2>
 
-  <form th:object="${visit}" class="form-horizontal" method="post">
-    <div class="form-group has-feedback">
-      <input th:replace="~{fragments/inputField :: input ('Date', 'date', 'date')}" />
-      <input th:replace="~{fragments/inputField :: input ('Description', 'description', 'text')}" />
-    </div>
+      <div class="vetic-card vetic-booking-card">
+        <div class="vetic-patient-bar">
+          <span class="vetic-patient-item"><b th:text="#{patient}">Patient</b>: <span th:text="${pet.name}">Name</span></span>
+          <span class="vetic-patient-item"><b th:text="#{type}">Species</b>: <span th:text="${pet.type?.name}">Dog</span></span>
+          <span class="vetic-patient-item"><b th:text="#{birthDate}">DOB</b>: <span th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}">2020-01-01</span></span>
+          <span class="vetic-patient-item"><b th:text="#{owner}">Owner</b>: <span th:text="${owner?.firstName + ' ' + owner?.lastName}">Owner</span></span>
+        </div>
 
-    <div class="form-group">
-      <div class="col-sm-offset-2 col-sm-10">
-        <input type="hidden" name="petId" th:value="${pet.id}" />
-        <button class="btn btn-primary" type="submit" th:text="#{addVisit}">Add Visit</button>
+        <form th:object="${visit}" method="post" id="add-visit-form" class="vetic-booking-form">
+          <div class="vetic-booking-field">
+            <label for="doctorName" class="form-label" th:text="#{selectSpecialistDoctor}">Select Specialist Doctor</label>
+            <select class="form-select vetic-input" th:field="*{doctorName}" required>
+              <option value="" th:text="#{chooseDoctor}">Choose a doctor</option>
+              <option th:each="vet : ${vets}"
+                th:with="docName=${'Dr. ' + vet.firstName + ' ' + vet.lastName}, spec=${vet.nrOfSpecialties > 0} ? ${#strings.listJoin(vet.specialties.![name], ', ')} : #{generalPractice}"
+                th:value="${docName}" th:text="${docName} + ' — ' + ${spec}">Dr. Name — General</option>
+            </select>
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('doctorName')}" th:errors="*{doctorName}"></div>
+          </div>
+
+          <div class="vetic-booking-row">
+            <div>
+              <label for="date" class="form-label" th:text="#{preferredVisitDate}">Preferred Visit Date</label>
+              <input type="date" class="form-control vetic-input" th:field="*{date}" th:min="${minVisitDate}" required />
+              <div class="vetic-field-error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+            </div>
+            <div>
+              <label for="description" class="form-label" th:text="#{reasonSymptoms}">Reason / Symptoms</label>
+              <textarea class="form-control vetic-input" rows="2" maxlength="255" th:field="*{description}" required></textarea>
+              <div class="vetic-field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+          </div>
+
+          <div class="vetic-booking-actions">
+            <button type="submit" class="btn btn-primary vetic-btn-primary" th:text="#{confirmBookVisit}">Confirm &amp; Book Visit</button>
+          </div>
+        </form>
       </div>
-    </div>
-  </form>
 
-  <br />
-  <b th:text="#{previousVisits}">Previous Visits</b>
-  <table class="table table-striped">
-    <tr>
-      <th th:text="#{date}">Date</th>
-      <th th:text="#{description}">Description</th>
-    </tr>
-    <tr th:if="${!visit['new']}" th:each="visit : ${pet.visits}">
-      <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
-      <td th:text=" ${visit.description}"></td>
-    </tr>
-  </table>
+      <h3 class="vetic-subsection-title" th:text="#{previousVisitsFor(${pet.name})}">Previous Visits</h3>
+      <div class="vetic-card vetic-table-card">
+        <table class="table vetic-table" id="previous-visits">
+          <thead>
+            <tr>
+              <th th:text="#{date}">Date</th>
+              <th th:text="#{doctor}">Doctor</th>
+              <th th:text="#{description}">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="v : ${pet.visits}" th:unless="${v['new']}">
+              <td th:text="${#temporals.format(v.date, 'yyyy-MM-dd')}">2026-01-01</td>
+              <td th:text="${v.doctorName}">Dr. Name</td>
+              <td th:text="${v.description}">Checkup</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
 
 </body>
 

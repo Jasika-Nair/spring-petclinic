@@ -16,9 +16,13 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.samples.petclinic.vet.Vet;
+import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -44,8 +48,19 @@ class VisitController {
 
 	private final OwnerRepository owners;
 
-	public VisitController(OwnerRepository owners) {
+	private final VetRepository vets;
+
+	public VisitController(OwnerRepository owners, VetRepository vets) {
 		this.owners = owners;
+		this.vets = vets;
+	}
+
+	/**
+	 * The name stored on a visit for a given vet. The booking template builds the very
+	 * same string for each dropdown option value, so keep both in sync.
+	 */
+	private static String doctorName(Vet vet) {
+		return "Dr. " + vet.getFirstName() + " " + vet.getLastName();
 	}
 
 	@InitBinder
@@ -80,6 +95,19 @@ class VisitController {
 		return visit;
 	}
 
+	/**
+	 * Veterinarians offered in the "Select Specialist Doctor" dropdown. Also re-added to
+	 * the model when the form is redisplayed after a validation error.
+	 */
+	@ModelAttribute("vets")
+	public List<Vet> populateVets() {
+		return this.vets.findAll()
+			.stream()
+			.sorted(Comparator.comparing(Vet::getLastName, Comparator.nullsLast(String::compareToIgnoreCase))
+				.thenComparing(Vet::getFirstName, Comparator.nullsLast(String::compareToIgnoreCase)))
+			.toList();
+	}
+
 	@ModelAttribute("minVisitDate")
 	public LocalDate minVisitDate() {
 		return LocalDate.now().plusDays(1);
@@ -99,6 +127,14 @@ class VisitController {
 			BindingResult result, RedirectAttributes redirectAttributes) {
 		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
 			result.rejectValue("date", "typeMismatch.visitDate");
+		}
+
+		String doctor = visit.getDoctorName();
+		if (doctor == null || doctor.isBlank()) {
+			result.rejectValue("doctorName", "required", "is required");
+		}
+		else if (populateVets().stream().noneMatch(vet -> doctorName(vet).equals(doctor))) {
+			result.rejectValue("doctorName", "doctor.invalid", "unknown doctor");
 		}
 
 		if (result.hasErrors()) {

@@ -4,22 +4,53 @@
 
 <body>
 
-  <h2 th:text="#{owner}">Owner</h2>
-  <form th:object="${owner}" class="form-horizontal" id="add-owner-form" method="post">
-    <div class="form-group has-feedback">
-      <input th:replace="~{fragments/inputField :: input (#{firstName}, 'firstName', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{lastName}, 'lastName', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{address}, 'address', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{city}, 'city', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{telephone}, 'telephone', 'text')}" />
-    </div>
-    <div class="form-group">
-      <div class="col-sm-offset-2 col-sm-10">
-        <button th:with="text=${owner['new']} ? #{addOwner} : #{updateOwner}" class="btn btn-primary" type="submit"
-          th:text="${text}">Add Owner</button>
+  <section class="vetic-desk">
+    <div class="vetic-card vetic-form-card">
+      <div class="vetic-form-head">
+        <h2 th:text="${owner['new']} ? #{registerPetOwner} : #{editPetOwner}">Register Pet Owner</h2>
+        <p th:text="${owner['new']} ? #{registerPetOwnerHint} : #{editPetOwnerHint}">Enter contact details to create an owner account</p>
       </div>
+      <form th:object="${owner}" id="add-owner-form" method="post">
+        <div class="vetic-form-row vetic-form-row-2">
+          <div>
+            <label for="firstName" class="form-label" th:text="#{firstName}">First Name</label>
+            <input type="text" class="form-control vetic-input" th:field="*{firstName}" />
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+          </div>
+          <div>
+            <label for="lastName" class="form-label" th:text="#{lastName}">Last Name</label>
+            <input type="text" class="form-control vetic-input" th:field="*{lastName}" />
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+          </div>
+        </div>
+
+        <div class="vetic-form-row">
+          <label for="address" class="form-label" th:text="#{address}">Street Address</label>
+          <input type="text" class="form-control vetic-input" th:field="*{address}" />
+          <div class="vetic-field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+        </div>
+
+        <div class="vetic-form-row vetic-form-row-2">
+          <div>
+            <label for="city" class="form-label" th:text="#{city}">City</label>
+            <input type="text" class="form-control vetic-input" th:field="*{city}" />
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+          </div>
+          <div>
+            <label for="telephone" class="form-label" th:text="#{telephone}">Telephone</label>
+            <input type="text" class="form-control vetic-input" th:field="*{telephone}" />
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></div>
+          </div>
+        </div>
+
+        <div class="vetic-form-actions">
+          <a class="btn vetic-btn-secondary" th:href="${owner['new']} ? @{/owners/find} : @{/owners/{id}(id=${owner.id})}" th:text="#{back}">Back</a>
+          <button type="submit" class="btn btn-primary vetic-btn-primary" th:text="#{saveOwnerProfile}">Save Owner Profile</button>
+        </div>
+      </form>
     </div>
-  </form>
+  </section>
+
 </body>
 
 </html>

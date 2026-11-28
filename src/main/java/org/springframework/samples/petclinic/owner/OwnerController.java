@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.vet.Vet;
+import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -52,8 +55,11 @@ class OwnerController {
 
 	private final OwnerRepository owners;
 
-	public OwnerController(OwnerRepository owners) {
+	private final VetRepository vets;
+
+	public OwnerController(OwnerRepository owners, VetRepository vets) {
 		this.owners = owners;
+		this.vets = vets;
 	}
 
 	@InitBinder
@@ -87,8 +93,17 @@ class OwnerController {
 	}
 
 	@GetMapping("/owners/find")
-	public String initFindForm() {
+	public String initFindForm(Model model) {
+		addDeskStats(model);
 		return "owners/findOwners";
+	}
+
+	/**
+	 * Live clinic numbers shown in the Pet Care Desk banner.
+	 */
+	private void addDeskStats(Model model) {
+		model.addAttribute("totalOwners", this.owners.count());
+		model.addAttribute("availableSpecialists", this.vets.findAll().size());
 	}
 
 	@GetMapping("/owners")
@@ -116,6 +131,7 @@ class OwnerController {
 		if (ownersResults.isEmpty()) {
 			// no owners found
 			result.rejectValue("lastName", "notFound", "not found");
+			addDeskStats(model);
 			return "owners/findOwners";
 		}
 
@@ -182,7 +198,16 @@ class OwnerController {
 		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 		mav.addObject(owner);
+		mav.addObject("vets", sortedVets());
 		return mav;
+	}
+
+	private List<Vet> sortedVets() {
+		return this.vets.findAll()
+			.stream()
+			.sorted(Comparator.comparing(Vet::getLastName, Comparator.nullsLast(String::compareToIgnoreCase))
+				.thenComparing(Vet::getFirstName, Comparator.nullsLast(String::compareToIgnoreCase)))
+			.toList();
 	}
 
 }

@@ -45,6 +45,15 @@ public class Visit extends BaseEntity {
 	private String description;
 
 	/**
+	 * Display name of the doctor chosen when the visit was booked (for example "Dr. Linda
+	 * Douglas"). Nullable because visits created before the doctor selection feature
+	 * existed have no doctor.
+	 */
+	@Column(name = "doctor_name")
+	@Size(max = 100)
+	private String doctorName;
+
+	/**
 	 * Creates a new instance of Visit for tomorrow
 	 */
 	public Visit() {
@@ -65,6 +74,14 @@ public class Visit extends BaseEntity {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getDoctorName() {
+		return this.doctorName;
+	}
+
+	public void setDoctorName(String doctorName) {
+		this.doctorName = doctorName;
 	}
 
 }

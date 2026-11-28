@@ -24,6 +24,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.vet.Vet;
+import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.test.context.aot.DisabledInAotMode;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -69,6 +71,9 @@ class OwnerControllerTests {
 
 	@MockitoBean
 	private OwnerRepository owners;
+
+	@MockitoBean
+	private VetRepository vets;
 
 	private Owner george() {
 		Owner george = new Owner();
@@ -313,6 +318,34 @@ class OwnerControllerTests {
 			.andExpect(status().is3xxRedirection())
 			.andExpect(redirectedUrl("/owners/" + pathOwnerId + "/edit"))
 			.andExpect(flash().attributeExists("error"));
+	}
+
+	@Test
+	void initFindFormShowsDeskStats() throws Exception {
+		Vet vet = new Vet();
+		vet.setFirstName("James");
+		vet.setLastName("Carter");
+		given(this.owners.count()).willReturn(7L);
+		given(this.vets.findAll()).willReturn(List.of(vet));
+
+		mockMvc.perform(get("/owners/find"))
+			.andExpect(status().isOk())
+			.andExpect(model().attribute("totalOwners", 7L))
+			.andExpect(model().attribute("availableSpecialists", 1))
+			.andExpect(view().name("owners/findOwners"));
+	}
+
+	@Test
+	void showOwnerExposesVetsForSpecialistCards() throws Exception {
+		Vet vet = new Vet();
+		vet.setFirstName("Linda");
+		vet.setLastName("Douglas");
+		given(this.vets.findAll()).willReturn(List.of(vet));
+
+		mockMvc.perform(get("/owners/{ownerId}", TEST_OWNER_ID))
+			.andExpect(status().isOk())
+			.andExpect(model().attribute("vets", hasSize(1)))
+			.andExpect(view().name("owners/ownerDetails"));
 	}
 
 }

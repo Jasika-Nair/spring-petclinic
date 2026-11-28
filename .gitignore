@@ -8,7 +8,7 @@ target/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
-!**/src/test/**/build/
+!**/src/test/**/build/ 
 
 ### STS ###
 .attach_pid*

@@ -5,9 +5,9 @@
   <link rel="shortcut icon" type="image/svg+xml" th:href="@{/resources/images/vetic-mark.svg}">
   <title>VETIC | Veterinary Care, With Heart</title>
   <link th:href="@{/webjars/font-awesome/css/font-awesome.min.css}" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}"><link rel="stylesheet" th:href="@{/resources/css/vetic.css}">
+  <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}"><link rel="stylesheet" th:href="@{/resources/css/vetic.css?v=3}">
 </head>
-<body>
+<body th:classappend="${menu == 'owners'} ? 'vetic-soft-bg'">
 <nav class="navbar navbar-expand-lg navbar-dark vetic-navbar" role="navigation"><div class="container">
   <a class="navbar-brand vetic-brand" th:href="@{/}" aria-label="VETIC home"><span class="vetic-brand-mark"><i class="fa fa-paw" aria-hidden="true"></i></span><span>VETIC<small>VETERINARY CARE</small></span></a>
   <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
@@ -15,7 +15,7 @@
     <ul class="navbar-nav" th:remove="all"><li th:fragment="menuItem (link,active,title,glyph,text)" class="nav-item"><a th:class="${active==menu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}"><i th:class="'fa fa-'+${glyph}" class="fa fa-home" aria-hidden="true"></i><span th:text="${text}">Menu</span></a></li></ul>
     <ul class="navbar-nav ms-auto vetic-nav-links">
       <li th:replace="~{::menuItem ('/','home','home page','home','Home')}"></li>
-      <li th:replace="~{::menuItem ('/owners/find','owners','find owners','users','Find Owners')}"></li>
+      <li th:replace="~{::menuItem ('/owners/find','owners','owners and visits','users',#{ownersAndVisits})}"></li>
       <li th:replace="~{::menuItem ('/appointments','appointments','appointments','calendar','Appointments')}"></li>
       <li th:replace="~{::menuItem ('/vets.html','vets','veterinarians','user-md','Veterinarians')}"></li>
     </ul>
@@ -24,7 +24,7 @@
 <main class="vetic-main"><div class="container vetic-content"><th:block th:insert="${template}" /></div></main>
 <footer class="vetic-footer"><div class="container"><div class="row gy-4 align-items-start">
   <div class="col-lg-5"><a class="vetic-footer-brand" th:href="@{/}"><i class="fa fa-paw" aria-hidden="true"></i> VETIC</a><p class="vetic-footer-copy">Thoughtful veterinary care starts with knowing your pet. VETIC helps keep the people, pets and visit details that matter in one place.</p></div>
-  <div class="col-6 col-lg-3"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/owners/find}">Find Owners</a><a th:href="@{/appointments}">Appointments</a><a th:href="@{/vets.html}">Veterinarians</a></div>
+  <div class="col-6 col-lg-3"><h3>Explore</h3><a th:href="@{/}">Home</a><a th:href="@{/owners/find}" th:text="#{ownersAndVisits}">Owners &amp; Visits</a><a th:href="@{/appointments}">Appointments</a><a th:href="@{/vets.html}">Veterinarians</a></div>
   <div class="col-6 col-lg-4"><h3>Our promise</h3><p class="vetic-footer-copy">Every paw deserves patience, kindness and care.</p><span class="vetic-footer-note"><i class="fa fa-heart" aria-hidden="true"></i> Made for the love of pets</span></div>
 </div><div class="vetic-footer-bottom">© 2026 VETIC. All Rights Reserved.</div></div></footer>
 <script th:src="@{/webjars/bootstrap/dist/js/bootstrap.bundle.min.js}"></script>
