@@ -64,8 +64,7 @@ class AppointmentControllerTests {
 	// TC: rows with and without time / doctor are both shown
 	@Test
 	void testShowAppointmentsWithAndWithoutTime() throws Exception {
-		given(this.appointments.findUpcomingAppointments(any(LocalDate.class)))
-			.willReturn(List.of(row(), oldRow()));
+		given(this.appointments.findUpcomingAppointments(any(LocalDate.class))).willReturn(List.of(row(), oldRow()));
 
 		this.mockMvc.perform(get("/appointments"))
 			.andExpect(status().isOk())

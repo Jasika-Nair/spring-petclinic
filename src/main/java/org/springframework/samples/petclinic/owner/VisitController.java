@@ -199,8 +199,7 @@ class VisitController {
 				|| result.hasFieldErrors("visitTime")) {
 			return false;
 		}
-		return this.appointments.countDoctorBookings(visit.getDoctorName(), visit.getDate(),
-				visit.getVisitTime()) > 0;
+		return this.appointments.countDoctorBookings(visit.getDoctorName(), visit.getDate(), visit.getVisitTime()) > 0;
 	}
 
 }

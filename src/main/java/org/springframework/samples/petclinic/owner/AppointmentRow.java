@@ -30,7 +30,8 @@ import java.time.LocalTime;
  * @param telephone the owner's telephone number
  * @param petName the name of the pet
  * @param petType the type of the pet (cat, dog, ...), or null if not set
- * @param doctorName the doctor chosen for the visit (for example "Dr. Linda Douglas"), or null
+ * @param doctorName the doctor chosen for the visit (for example "Dr. Linda Douglas"), or
+ * null
  */
 public record AppointmentRow(LocalDate date, LocalTime time, String description, Integer ownerId, String firstName,
 		String lastName, String telephone, String petName, String petType, String doctorName) {
