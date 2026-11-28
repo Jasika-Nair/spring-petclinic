@@ -16,7 +16,11 @@
 
 package org.springframework.samples.petclinic.owner;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -26,6 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledInNativeImage;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.samples.petclinic.vet.Vet;
@@ -35,6 +41,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,6 +71,11 @@ class VisitControllerTests {
 	@MockitoBean
 	private VetRepository vets;
 
+	@MockitoBean
+	private AppointmentRepository appointments;
+
+	private static final LocalDate TOMORROW = LocalDate.now().plusDays(1);
+
 	@BeforeEach
 	void init() {
 		Vet vet = new Vet();
@@ -92,6 +104,7 @@ class VisitControllerTests {
 				.param("name", "George")
 				.param("doctorName", TEST_DOCTOR)
 				.param("date", LocalDate.now().plusDays(1).toString())
+				.param("visitTime", "10:00")
 				.param("description", "Visit Description"))
 			.andExpect(status().is3xxRedirection())
 			.andExpect(view().name("redirect:/owners/{ownerId}"));
@@ -160,6 +173,72 @@ class VisitControllerTests {
 			.andExpect(model().attributeHasFieldErrorCode("visit", "doctorName", "doctor.invalid"))
 			.andExpect(status().isOk())
 			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+	}
+
+	@Test
+	void initNewVisitFormListsTimeSlots() throws Exception {
+		mockMvc.perform(get("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID))
+			.andExpect(status().isOk())
+			.andExpect(model().attributeExists("timeSlots"));
+	}
+
+	@Test
+	void timeSlotsAreEvery30MinutesFrom0900To1630() {
+		List<LocalTime> slots = VisitController.timeSlots();
+		assertThat(slots).hasSize(16)
+			.startsWith(LocalTime.of(9, 0), LocalTime.of(9, 30))
+			.endsWith(LocalTime.of(16, 0), LocalTime.of(16, 30));
+	}
+
+	private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder book(String time) {
+		var request = post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+			.param("doctorName", TEST_DOCTOR)
+			.param("date", TOMORROW.toString())
+			.param("description", "Visit Description");
+		if (time != null) {
+			request.param("visitTime", time);
+		}
+		return request;
+	}
+
+	@Test
+	void processNewVisitFormHasErrorsWhenTimeIsMissing() throws Exception {
+		mockMvc.perform(book(null))
+			.andExpect(model().attributeHasFieldErrorCode("visit", "visitTime", "required"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+		verify(this.owners, never()).save(any(Owner.class));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "08:00", "08:30", "09:15", "16:45", "17:00" })
+	void processNewVisitFormHasErrorsWhenTimeIsNotASlot(String time) throws Exception {
+		mockMvc.perform(book(time))
+			.andExpect(model().attributeHasFieldErrorCode("visit", "visitTime", "typeMismatch.visitTime"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+		verify(this.owners, never()).save(any(Owner.class));
+	}
+
+	@Test
+	void processNewVisitFormHasErrorsWhenDoctorIsAlreadyBooked() throws Exception {
+		given(this.appointments.countDoctorBookings(TEST_DOCTOR, TOMORROW, LocalTime.of(10, 0))).willReturn(1L);
+
+		mockMvc.perform(book("10:00"))
+			.andExpect(model().attributeHasFieldErrorCode("visit", "visitTime", "doctorSlotTaken"))
+			.andExpect(status().isOk())
+			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+		verify(this.owners, never()).save(any(Owner.class));
+	}
+
+	@Test
+	void processNewVisitFormAcceptsAnotherSlotOfTheSameDoctor() throws Exception {
+		given(this.appointments.countDoctorBookings(TEST_DOCTOR, TOMORROW, LocalTime.of(10, 0))).willReturn(1L);
+
+		mockMvc.perform(book("10:30"))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(view().name("redirect:/owners/{ownerId}"));
+		verify(this.owners).save(any(Owner.class));
 	}
 
 }

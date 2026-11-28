@@ -29,6 +29,16 @@
             <div class="vetic-field-error" th:if="${#fields.hasErrors('doctorName')}" th:errors="*{doctorName}"></div>
           </div>
 
+          <div class="vetic-booking-field">
+            <label for="visitTime" class="form-label" th:text="#{time}">Time</label>
+            <select class="form-select vetic-input" th:field="*{visitTime}" required>
+              <option value="" th:text="#{chooseTime}">Choose a time</option>
+              <option th:each="slot : ${timeSlots}" th:value="${#temporals.format(slot, 'HH:mm')}"
+                th:text="${#temporals.format(slot, 'HH:mm')}">09:00</option>
+            </select>
+            <div class="vetic-field-error" th:if="${#fields.hasErrors('visitTime')}" th:errors="*{visitTime}"></div>
+          </div>
+
           <div class="vetic-booking-row">
             <div>
               <label for="date" class="form-label" th:text="#{preferredVisitDate}">Preferred Visit Date</label>
@@ -54,6 +64,7 @@
           <thead>
             <tr>
               <th th:text="#{date}">Date</th>
+              <th th:text="#{time}">Time</th>
               <th th:text="#{doctor}">Doctor</th>
               <th th:text="#{description}">Description</th>
             </tr>
@@ -61,6 +72,7 @@
           <tbody>
             <tr th:each="v : ${pet.visits}" th:unless="${v['new']}">
               <td th:text="${#temporals.format(v.date, 'yyyy-MM-dd')}">2026-01-01</td>
+              <td th:text="${v.visitTime != null ? #temporals.format(v.visitTime, 'HH:mm') : '-'}">10:00</td>
               <td th:text="${v.doctorName}">Dr. Name</td>
               <td th:text="${v.description}">Checkup</td>
             </tr>

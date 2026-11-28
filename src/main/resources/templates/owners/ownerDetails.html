@@ -86,7 +86,7 @@
             <h4 th:text="#{visitHistory}">Visit History</h4>
             <ul class="vetic-visit-list">
               <li th:each="visit : ${pet.visits}">
-                <span class="vetic-visit-date" th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}">2026-01-01</span>
+                <span class="vetic-visit-date" th:text="${#temporals.format(visit.date, 'yyyy-MM-dd') + (visit.visitTime != null ? ' ' + #temporals.format(visit.visitTime, 'HH:mm') : '')}">2026-01-01</span>
                 <span th:text="${visit.description}">Checkup</span>
                 <small class="vetic-visit-doctor"
                        th:if="${!#strings.isEmpty(visit.doctorName)}"

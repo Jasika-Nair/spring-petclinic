@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -22,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -49,7 +51,26 @@ class AppointmentControllerTests {
 	private AppointmentRepository appointments;
 
 	private AppointmentRow row() {
-		return new AppointmentRow(TEST_DATE, "rabies shot", 1, "George", "Franklin", "6085551023", "Leo", "cat");
+		return new AppointmentRow(TEST_DATE, LocalTime.of(10, 0), "rabies shot", 1, "George", "Franklin", "6085551023",
+				"Leo", "cat", "Dr. James Carter");
+	}
+
+	/** An old visit that was booked before time slots existed. */
+	private AppointmentRow oldRow() {
+		return new AppointmentRow(TEST_DATE, null, "rabies shot", 1, "George", "Franklin", "6085551023", "Leo", "cat",
+				null);
+	}
+
+	// TC: rows with and without time / doctor are both shown
+	@Test
+	void testShowAppointmentsWithAndWithoutTime() throws Exception {
+		given(this.appointments.findUpcomingAppointments(any(LocalDate.class)))
+			.willReturn(List.of(row(), oldRow()));
+
+		this.mockMvc.perform(get("/appointments"))
+			.andExpect(status().isOk())
+			.andExpect(model().attribute("appointments", List.of(row(), oldRow())))
+			.andExpect(view().name("appointments/appointmentList"));
 	}
 
 	@Test

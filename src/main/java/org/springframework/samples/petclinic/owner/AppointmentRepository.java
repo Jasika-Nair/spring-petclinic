@@ -16,11 +16,13 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Read-only repository that lists visits together with their pet and owner.
@@ -33,12 +35,13 @@ public interface AppointmentRepository extends Repository<Owner, Integer> {
 	 */
 	@Query("""
 			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
-				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+				v.date, v.visitTime, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name,
+				v.doctorName)
 			FROM Owner o
 			JOIN o.pets p
 			JOIN p.visits v
 			LEFT JOIN p.type t
-			ORDER BY v.date, o.lastName, p.name
+			ORDER BY v.date, v.visitTime, o.lastName, p.name
 			""")
 	List<AppointmentRow> findAllAppointments();
 
@@ -47,13 +50,14 @@ public interface AppointmentRepository extends Repository<Owner, Integer> {
 	 */
 	@Query("""
 			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
-				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+				v.date, v.visitTime, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name,
+				v.doctorName)
 			FROM Owner o
 			JOIN o.pets p
 			JOIN p.visits v
 			LEFT JOIN p.type t
 			WHERE v.date >= :today
-			ORDER BY v.date ASC, o.lastName, p.name
+			ORDER BY v.date ASC, v.visitTime ASC, o.lastName, p.name
 			""")
 	List<AppointmentRow> findUpcomingAppointments(@Param("today") LocalDate today);
 
@@ -62,13 +66,14 @@ public interface AppointmentRepository extends Repository<Owner, Integer> {
 	 */
 	@Query("""
 			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
-				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+				v.date, v.visitTime, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name,
+				v.doctorName)
 			FROM Owner o
 			JOIN o.pets p
 			JOIN p.visits v
 			LEFT JOIN p.type t
 			WHERE v.date < :today
-			ORDER BY v.date DESC, o.lastName, p.name
+			ORDER BY v.date DESC, v.visitTime DESC, o.lastName, p.name
 			""")
 	List<AppointmentRow> findPastAppointments(@Param("today") LocalDate today);
 
@@ -79,14 +84,32 @@ public interface AppointmentRepository extends Repository<Owner, Integer> {
 	 */
 	@Query("""
 			SELECT new org.springframework.samples.petclinic.owner.AppointmentRow(
-				v.date, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name)
+				v.date, v.visitTime, v.description, o.id, o.firstName, o.lastName, o.telephone, p.name, t.name,
+				v.doctorName)
 			FROM Owner o
 			JOIN o.pets p
 			JOIN p.visits v
 			LEFT JOIN p.type t
 			WHERE v.date = :date
-			ORDER BY o.lastName, p.name
+			ORDER BY v.visitTime, o.lastName, p.name
 			""")
 	List<AppointmentRow> findAppointmentsByDate(@Param("date") LocalDate date);
+
+	/**
+	 * Count the visits that a doctor already has at a given date and time. Used to block
+	 * double booking.
+	 * @param doctorName the doctor's name as stored on the visit (for example "Dr. Linda
+	 * Douglas")
+	 * @param date the date of the new visit
+	 * @param visitTime the start time of the new visit
+	 * @return the number of existing visits (0 means the slot is free)
+	 */
+	@Transactional(readOnly = true)
+	@Query("""
+			SELECT COUNT(v) FROM Visit v
+			WHERE v.doctorName = :doctorName AND v.date = :date AND v.visitTime = :visitTime
+			""")
+	long countDoctorBookings(@Param("doctorName") String doctorName, @Param("date") LocalDate date,
+			@Param("visitTime") LocalTime visitTime);
 
 }

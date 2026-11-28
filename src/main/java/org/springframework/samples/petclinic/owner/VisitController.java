@@ -16,6 +16,8 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -46,13 +48,35 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
+	/** Start time of the first 30-minute slot of the day. */
+	static final LocalTime FIRST_SLOT = LocalTime.of(9, 0);
+
+	/** Start time of the last slot of the day (it ends at 17:00). */
+	static final LocalTime LAST_SLOT = LocalTime.of(16, 30);
+
+	static final int SLOT_MINUTES = 30;
+
 	private final OwnerRepository owners;
 
 	private final VetRepository vets;
 
-	public VisitController(OwnerRepository owners, VetRepository vets) {
+	private final AppointmentRepository appointments;
+
+	public VisitController(OwnerRepository owners, VetRepository vets, AppointmentRepository appointments) {
 		this.owners = owners;
 		this.vets = vets;
+		this.appointments = appointments;
+	}
+
+	/**
+	 * All bookable start times: 09:00, 09:30 ... 16:30.
+	 */
+	static List<LocalTime> timeSlots() {
+		List<LocalTime> slots = new ArrayList<>();
+		for (LocalTime slot = FIRST_SLOT; !slot.isAfter(LAST_SLOT); slot = slot.plusMinutes(SLOT_MINUTES)) {
+			slots.add(slot);
+		}
+		return slots;
 	}
 
 	/**
@@ -108,6 +132,11 @@ class VisitController {
 			.toList();
 	}
 
+	@ModelAttribute("timeSlots")
+	public List<LocalTime> populateTimeSlots() {
+		return timeSlots();
+	}
+
 	@ModelAttribute("minVisitDate")
 	public LocalDate minVisitDate() {
 		return LocalDate.now().plusDays(1);
@@ -137,6 +166,19 @@ class VisitController {
 			result.rejectValue("doctorName", "doctor.invalid", "unknown doctor");
 		}
 
+		if (visit.getVisitTime() == null) {
+			if (!result.hasFieldErrors("visitTime")) {
+				result.rejectValue("visitTime", "required", "is required");
+			}
+		}
+		else if (!timeSlots().contains(visit.getVisitTime())) {
+			result.rejectValue("visitTime", "typeMismatch.visitTime", "choose a time slot");
+		}
+
+		if (isDoctorSlotTaken(visit, result)) {
+			result.rejectValue("visitTime", "doctorSlotTaken", "this doctor is already booked at that time");
+		}
+
 		if (result.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}
@@ -145,6 +187,20 @@ class VisitController {
 		this.owners.save(owner);
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
+	}
+
+	/**
+	 * True if the chosen doctor already has a visit at the chosen date and time. Only
+	 * checked when date, doctor and time are all valid, otherwise there is nothing to
+	 * compare.
+	 */
+	private boolean isDoctorSlotTaken(Visit visit, BindingResult result) {
+		if (visit.getDate() == null || result.hasFieldErrors("date") || result.hasFieldErrors("doctorName")
+				|| result.hasFieldErrors("visitTime")) {
+			return false;
+		}
+		return this.appointments.countDoctorBookings(visit.getDoctorName(), visit.getDate(),
+				visit.getVisitTime()) > 0;
 	}
 
 }

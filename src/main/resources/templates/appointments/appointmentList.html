@@ -102,7 +102,9 @@
     <thead>
       <tr>
         <th th:text="#{appointments.date}">Date</th>
-        <th>Status</th>
+        <th th:text="#{appointments.time}">Time</th>
+        <th th:text="#{appointments.status}">Status</th>
+        <th th:text="#{appointments.doctor}">Doctor</th>
         <th th:text="#{appointments.owner}">Owner</th>
         <th th:text="#{appointments.telephone}">Telephone</th>
         <th th:text="#{appointments.pet}">Pet</th>
@@ -116,14 +118,16 @@
         <td>
           <span th:text="${#temporals.format(row.date(), 'yyyy-MM-dd')}">2026-11-25</span>
         </td>
+        <td th:text="${row.time() != null ? #temporals.format(row.time(), 'HH:mm') : '-'}">10:00</td>
         <td>
           <span class="appointment-badge appointment-badge--today"
-                th:if="${row.date() != null and row.date().equals(today)}">Today</span>
+                th:if="${row.date() != null and row.date().equals(today)}" th:text="#{appointments.statusToday}">Today</span>
           <span class="appointment-badge appointment-badge--upcoming"
-                th:if="${row.date() != null and row.date().isAfter(today)}">Upcoming</span>
+                th:if="${row.date() != null and row.date().isAfter(today)}" th:text="#{appointments.statusUpcoming}">Upcoming</span>
           <span class="appointment-badge appointment-badge--past"
-                th:if="${row.date() != null and row.date().isBefore(today)}">Past</span>
+                th:if="${row.date() != null and row.date().isBefore(today)}" th:text="#{appointments.statusPast}">Past</span>
         </td>
+        <td th:text="${row.doctorName() != null ? row.doctorName() : '-'}">Dr. Linda Douglas</td>
         <td>
           <a th:href="@{/owners/__${row.ownerId()}__}" th:text="${row.firstName() + ' ' + row.lastName()}">George Franklin</a>
         </td>

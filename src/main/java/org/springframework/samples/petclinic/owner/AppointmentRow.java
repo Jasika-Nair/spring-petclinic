@@ -16,11 +16,13 @@
 package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 /**
  * One row of the Appointments table: a visit together with its pet and owner.
  *
  * @param date the date of the visit
+ * @param time the start time of the visit, or null for visits booked before time slots
  * @param description the reason for the visit
  * @param ownerId the id of the owner (used for the link to the owner page)
  * @param firstName the owner's first name
@@ -28,8 +30,9 @@ import java.time.LocalDate;
  * @param telephone the owner's telephone number
  * @param petName the name of the pet
  * @param petType the type of the pet (cat, dog, ...), or null if not set
+ * @param doctorName the doctor chosen for the visit (for example "Dr. Linda Douglas"), or null
  */
-public record AppointmentRow(LocalDate date, String description, Integer ownerId, String firstName, String lastName,
-		String telephone, String petName, String petType) {
+public record AppointmentRow(LocalDate date, LocalTime time, String description, Integer ownerId, String firstName,
+		String lastName, String telephone, String petName, String petType, String doctorName) {
 
 }

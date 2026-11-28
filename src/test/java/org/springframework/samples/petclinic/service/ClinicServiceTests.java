@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -31,6 +32,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.samples.petclinic.owner.AppointmentRepository;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.OwnerRepository;
 import org.springframework.samples.petclinic.owner.Pet;
@@ -83,6 +85,9 @@ class ClinicServiceTests {
 
 	@Autowired
 	protected VetRepository vets;
+
+	@Autowired
+	protected AppointmentRepository appointments;
 
 	private final Pageable pageable = Pageable.unpaged();
 
@@ -232,6 +237,55 @@ class ClinicServiceTests {
 		assertThat(pet7.getVisits()) //
 			.hasSize(found + 1) //
 			.allMatch(value -> value.getId() != null);
+	}
+
+	private Visit visitWith(String doctor, LocalDate date, LocalTime time) {
+		Visit visit = new Visit();
+		visit.setDescription("checkup");
+		visit.setDate(date);
+		visit.setDoctorName(doctor);
+		visit.setVisitTime(time);
+		return visit;
+	}
+
+	@Test
+	@Transactional
+	void shouldCountDoctorBookingsOnlyForSameDoctorDateAndTime() {
+		Owner owner6 = this.owners.findById(6).orElseThrow();
+		LocalDate date = LocalDate.now().plusDays(1);
+		owner6.addVisit(owner6.getPet(7).getId(), visitWith("Dr. James Carter", date, LocalTime.of(10, 0)));
+		this.owners.saveAndFlush(owner6);
+
+		assertThat(this.appointments.countDoctorBookings("Dr. James Carter", date, LocalTime.of(10, 0))).isEqualTo(1);
+		assertThat(this.appointments.countDoctorBookings("Dr. Helen Leary", date, LocalTime.of(10, 0))).isZero();
+		assertThat(this.appointments.countDoctorBookings("Dr. James Carter", date, LocalTime.of(10, 30))).isZero();
+		assertThat(this.appointments.countDoctorBookings("Dr. James Carter", date.plusDays(1), LocalTime.of(10, 0)))
+			.isZero();
+	}
+
+	// the database itself refuses a double booking (safety net)
+	@Test
+	@Transactional
+	void shouldFailToInsertTwoVisitsForSameDoctorDateAndTime() {
+		Owner owner6 = this.owners.findById(6).orElseThrow();
+		LocalDate date = LocalDate.now().plusDays(1);
+		owner6.addVisit(owner6.getPet(7).getId(), visitWith("Dr. James Carter", date, LocalTime.of(11, 0)));
+		owner6.addVisit(owner6.getPet(8).getId(), visitWith("Dr. James Carter", date, LocalTime.of(11, 0)));
+
+		assertThrows(DataIntegrityViolationException.class, () -> this.owners.saveAndFlush(owner6));
+	}
+
+	@Test
+	@Transactional
+	void shouldListOldVisitsWithoutTimeAndNewVisitsWithTime() {
+		Owner owner6 = this.owners.findById(6).orElseThrow();
+		LocalDate date = LocalDate.now().plusDays(1);
+		owner6.addVisit(owner6.getPet(7).getId(), visitWith("Dr. James Carter", date, LocalTime.of(9, 30)));
+		this.owners.saveAndFlush(owner6);
+
+		assertThat(this.appointments.findAllAppointments()) //
+			.anyMatch(row -> row.time() == null)
+			.anyMatch(row -> LocalTime.of(9, 30).equals(row.time()) && "Dr. James Carter".equals(row.doctorName()));
 	}
 
 	@Test
